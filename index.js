@@ -14,7 +14,7 @@ app.get("/", (req, res) => {
 
 
 
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = `mongodb+srv://${process.env.USER_DB}:${process.env.USER_PASS}@cluster0.frjb7.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -37,15 +37,11 @@ async function run() {
     const RoadCollection = client
   .db("Roads")
   .collection("roads-collection");
+    const EventsCollection = client
+  .db("Roads")
+  .collection("Events-Collection");
   // post event to db
-//   app.post("/roads", async (req, res) => {
-//   const road = req.body;
-//   const result = await RoadCollection.insertOne(road);
 
- 
-
-//   res.send(result);
-// });
 
 app.post("/roads", async (req, res) => {
   const road = req.body;
@@ -59,34 +55,18 @@ app.post("/roads", async (req, res) => {
   res.send(result);
 });
 
-
-// app.get("/roads", async (req, res) => {
-//   try {
-//     const { type, search } = req.query;
-//     const query = {};
-
-//     if (type && type !== "All") {
-//       query.type = type;
-//     }
-
-//     if (search) {
-//       query.title = { $regex: search, $options: "i" }; // case-insensitive search
-//     }
-
-//     // ✅ Filter only upcoming events (today or later)
-//     const today = new Date();
-//     today.setHours(0, 0, 0, 0);
-//     query.date = { $gte: today };
-
+app.post("/events",async(req,res)=>{
+  const event =req.body
+  if(event.date){
    
-
-//     const result = await RoadCollection.find(query).toArray();
-//     res.send(result);
-//   } catch (err) {
-//     console.error("Error fetching roads:", err);
-//     res.status(500).json({ error: "Internal Server Error" });
-//   }
-// });
+    event.date = new Date(event.date)
+  }
+  
+   
+  const result = await EventsCollection.insertOne(event);
+  console.log(result);
+  res.send(result);
+})
 
 
 app.get("/roads", async (req, res) => {
@@ -120,10 +100,30 @@ app.get("/roads", async (req, res) => {
   }
 });
 
+// get single data
+app.get("/roads/:id",async(req,res)=>{
+  const id=req.params.id
+  const newId={_id:new ObjectId(id)}
+
+  
+  const result =await RoadCollection.findOne(newId)
+  res.send(result)
+})
+
+app.get("/events",async(req,res)=>{
+  const email=req.query.email
+  const query={
+applicant:email}
+  const result =await EventsCollection.find(query).sort({ date: 1 }).toArray()
+  res.send(result)
+})
+
   } catch (err) {
     console.error("MongoDB connection error:", err);
   }
 }
+
+// get data by email for joined events
 
 
 run().catch(console.dir);
