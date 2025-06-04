@@ -48,7 +48,7 @@ app.post("/roads", async (req, res) => {
 
   //  Convert date string to Date object before saving
   if (road.date) {
-    road.date = new Date(road.date);
+    road.date = new Date(road.date)
   }
 
   const result = await RoadCollection.insertOne(road);
@@ -85,15 +85,17 @@ app.get("/roads", async (req, res) => {
     }
 
     // ✅ Normalize today's date to midnight
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date()
+     today.setHours(0, 0, 0, 0);
 
     query.date = { $gte: today };
 
     
-
-    const result = await RoadCollection.find(query).toArray();
+console.log("query is", query);
+    // const result = await RoadCollection.find(query).toArray();
+    const result = await RoadCollection.find(query).sort({ date: 1 }).toArray();
     res.send(result);
+    console.log("today",result);
   } catch (err) {
     console.error("Error fetching roads:", err);
     res.status(500).json({ error: "Internal Server Error" });
@@ -110,6 +112,12 @@ app.get("/roads/:id",async(req,res)=>{
   res.send(result)
 })
 
+app.get('/my-roads',async(req,res)=>{
+   const email=req.query.email
+   const query={email}
+   const result =await RoadCollection.find(query).toArray()
+   res.send(result)
+})
 app.get("/events",async(req,res)=>{
   const email=req.query.email
   const query={
@@ -118,6 +126,20 @@ applicant:email}
   res.send(result)
 })
 
+
+app.patch("/roads/:id",async(req,res)=>{
+  const id=req.params.id;
+  const filter={_id:new ObjectId(id)}
+  const options={upsert:true}
+  const body=req.body;
+  const updateDoc={
+    $set:{
+      ...body
+    }
+  }
+  const result=await RoadCollection.updateOne(filter,updateDoc,options)
+  res.send(result)
+})
   } catch (err) {
     console.error("MongoDB connection error:", err);
   }
