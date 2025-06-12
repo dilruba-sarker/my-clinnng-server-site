@@ -1,10 +1,25 @@
 const express = require("express");
+const jwt = require('jsonwebtoken');
 require("dotenv").config();
 const cors = require("cors");
 const port = process.env.PORT || 3000;
 const app = express();
 app.use(cors());
 app.use(express.json());
+const varifyToken=(req,res,next)=>{
+   const token=req?.headers?.authorization.split(' ')[1]
+  
+  if(!token) return res.status(401).send({message:"Unauthorised Access !"})
+    jwt.verify(token,process.env.JWT_SECRET_KEY,(err,decoded)=>{
+  if(err){
+   
+    return res.status(401).send({message:"Unauthorised Access !"})
+  }
+req.tokenEmail=decoded.email
+next()
+})
+
+}
 
 app.get("/", (req, res) => {
   res.send("Hello World!");
@@ -40,10 +55,20 @@ async function run() {
     const EventsCollection = client
   .db("Roads")
   .collection("Events-Collection");
+
+  // generate token
+  app.post("/jwt", (req,res)=>{
+const user={email:req.body.email}
+console.log(user);
+// create a token
+const token = jwt.sign(user, process.env.JWT_SECRET_KEY, { expiresIn: '7d' });
+res.send({token:token,message:'JWT Created Successfully !'})
+
+  })
   // post event to db
 
 
-app.post("/roads", async (req, res) => {
+app.post("/roads",varifyToken, async (req, res) => {
   const road = req.body;
 
   //  Convert date string to Date object before saving
@@ -112,14 +137,35 @@ app.get("/roads/:id",async(req,res)=>{
   res.send(result)
 })
 
-app.get('/my-roads',async(req,res)=>{
+app.get('/my-roads',varifyToken,async(req,res)=>{
+   const decodedEmail=req.tokenEmail
    const email=req.query.email
+   if(decodedEmail!== email){
+return res.status(403).send({message:"Forbidden Access !"})
+}
    const query={email}
    const result =await RoadCollection.find(query).toArray()
    res.send(result)
 })
-app.get("/events",async(req,res)=>{
+app.get("/events",varifyToken, async(req,res)=>{
+
+
+
+  // const token=req?.headers?.authorization.split(' ')[1]
+  // // console.log(token);
+  // jwt.verify(token,process.env.JWT_SECRET_KEY,(err,decode)=>{
+  //   if(err){
+  //     console.log(err);
+  //   }console.log(decode);
+  // })
+
+  const decodedEmail=req.tokenEmail
   const email=req.query.email
+  console.log("deEmial",decodedEmail);
+  console.log('email',email);
+if(decodedEmail!== email){
+return res.status(403).send({message:"Forbidden Access !"})
+}
   const query={
 applicant:email}
   const result =await EventsCollection.find(query).sort({ date: 1 }).toArray()
