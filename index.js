@@ -80,7 +80,7 @@ app.post("/roads",varifyToken, async (req, res) => {
   res.send(result);
 });
 
-app.post("/events",async(req,res)=>{
+app.post("/events",varifyToken,async(req,res)=>{
   const event =req.body
   if(event.date){
    
