@@ -44,10 +44,10 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    // await client.db("admin").command({ ping: 1 });
+    // console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
     const RoadCollection = client
   .db("Roads")
@@ -208,3 +208,6 @@ app.listen(port, () => {
 });
 
 
+// USER_DB=road-cleaning
+// USER_PASS=8WBHIbwaUylbodeW
+// JWT_SECRET_KEY=9a0b0cfcd0d0e6a9d9f99a8be8e1ad8b5c29dfcab798bcf49911b44a8d1123e77dcbbafc5ed66f5a4fc35f22891c6c8dc2f384c1e5f63a3e185ab8a4f3547e1e
