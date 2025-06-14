@@ -4,7 +4,11 @@ require("dotenv").config();
 const cors = require("cors");
 const port = process.env.PORT || 3000;
 const app = express();
-app.use(cors());
+
+app.use(cors({
+  origin: ['http://localhost:5173', 'https://b-11-assignment-11-client.web.app'],
+  credentials: true,
+}));
 app.use(express.json());
 const varifyToken=(req,res,next)=>{
    const token=req?.headers?.authorization.split(' ')[1]
@@ -112,7 +116,7 @@ app.get("/roads", async (req, res) => {
 
     // ✅ Normalize today's date to midnight
     const today = new Date()
-     today.setHours(0, 0, 0, 0);
+    
 
     query.date = { $gte: today };
 
@@ -150,16 +154,6 @@ return res.status(403).send({message:"Forbidden Access !"})
 })
 app.get("/events",varifyToken, async(req,res)=>{
 
-
-
-  // const token=req?.headers?.authorization.split(' ')[1]
-  // // console.log(token);
-  // jwt.verify(token,process.env.JWT_SECRET_KEY,(err,decode)=>{
-  //   if(err){
-  //     console.log(err);
-  //   }console.log(decode);
-  // })
-
   const decodedEmail=req.tokenEmail
   const email=req.query.email
   console.log("deEmial",decodedEmail);
@@ -179,6 +173,8 @@ app.patch("/roads/:id",async(req,res)=>{
   const filter={_id:new ObjectId(id)}
   const options={upsert:true}
   const body=req.body;
+  console.log(body);
+  body.date=new Date(body.date)
   const updateDoc={
     $set:{
       ...body
