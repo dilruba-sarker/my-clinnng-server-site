@@ -174,6 +174,10 @@ app.patch("/roads/:id",async(req,res)=>{
   const options={upsert:true}
   const body=req.body;
   console.log(body);
+  // convert the string date to real date
+  // body.date === "2025-06-28"   This is just a string
+  // new Date("2025-06-28")   becomes: Date object like Sat Jun 28 2025
+
   body.date=new Date(body.date)
   const updateDoc={
     $set:{
